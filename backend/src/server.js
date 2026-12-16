@@ -881,7 +881,9 @@ app.get('/api/admin/queues', authenticate(true), requireRole('ADMIN'), (_req, re
       };
     });
 
-  res.json({ kycQueue, campaignQueue, disbursementQueue });
+  const activeCampaigns = store.campaigns.filter((c) => ['ACTIVE', 'SUSPENDED'].includes(c.status));
+
+  res.json({ kycQueue, campaignQueue, disbursementQueue, activeCampaigns });
 });
 
 app.patch('/api/admin/users/:id/kyc', authenticate(true), requireRole('ADMIN'), (req, res) => {

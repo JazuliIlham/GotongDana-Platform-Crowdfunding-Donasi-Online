@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 
 export function AdminPage() {
   const { user } = useAuth();
-  const [queues, setQueues] = useState({ kycQueue: [], campaignQueue: [], disbursementQueue: [] });
+  const [queues, setQueues] = useState({ kycQueue: [], campaignQueue: [], disbursementQueue: [], activeCampaigns: [] });
   const [error, setError] = useState('');
 
   const loadQueues = async () => {
@@ -120,6 +120,34 @@ export function AdminPage() {
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button type="button" onClick={() => reviewDisbursement(d.id, 'APPROVE')} className="btn btn-primary btn-sm">Setujui</button>
                   <button type="button" onClick={() => reviewDisbursement(d.id, 'REJECT')} className="btn btn-danger btn-sm">Tolak</button>
+                </div>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="card card-pad">
+          <h2 style={{ fontSize: '1.0625rem', fontWeight: 700, margin: '0 0 10px' }}>
+            Kelola Kampanye Aktif &amp; Ditangguhkan ({(queues.activeCampaigns || []).length})
+          </h2>
+          {(queues.activeCampaigns || []).length === 0 ? (
+            <p style={{ color: 'var(--ink-muted)', margin: 0 }}>Tidak ada kampanye aktif.</p>
+          ) : (
+            (queues.activeCampaigns || []).map((c) => (
+              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border-subtle)', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <strong>{c.title}</strong>{' '}
+                  <span className={`badge ${c.status === 'ACTIVE' ? 'badge-emerald' : 'badge-red'}`}>{c.status}</span>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--ink-secondary)' }}>
+                    Terkumpul {formatRupiah(c.collected_amount)} / {formatRupiah(c.target_amount)}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {c.status === 'ACTIVE' ? (
+                    <button type="button" onClick={() => reviewCampaign(c.id, 'SUSPEND')} className="btn btn-danger btn-sm">Tangguhkan</button>
+                  ) : (
+                    <button type="button" onClick={() => reviewCampaign(c.id, 'APPROVE')} className="btn btn-primary btn-sm">Aktifkan Kembali</button>
+                  )}
                 </div>
               </div>
             ))
