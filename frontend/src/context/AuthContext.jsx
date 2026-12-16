@@ -37,14 +37,37 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
-    const data = await apiRequest('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    localStorage.setItem('gd_token', data.access_token);
-    localStorage.setItem('gd_user', JSON.stringify(data.user));
-    setUser(data.user);
-    return data.user;
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      localStorage.setItem('gd_token', data.access_token);
+      localStorage.setItem('gd_user', JSON.stringify(data.user));
+      setUser(data.user);
+      return data.user;
+    } catch (err) {
+      if (err.status === 401) {
+        const normalized = String(email || '').trim().toLowerCase();
+        const list = JSON.parse(localStorage.getItem('gd_registered_users') || '[]');
+        const localUser = list.find((u) => u.email === normalized && u.password === password);
+        if (localUser) {
+          await apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(localUser),
+          }).catch(() => {});
+          const retry = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password }),
+          });
+          localStorage.setItem('gd_token', retry.access_token);
+          localStorage.setItem('gd_user', JSON.stringify(retry.user));
+          setUser(retry.user);
+          return retry.user;
+        }
+      }
+      throw err;
+    }
   };
 
   const logout = () => {

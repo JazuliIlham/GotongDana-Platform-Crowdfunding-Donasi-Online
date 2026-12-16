@@ -156,6 +156,13 @@ export function RegisterPage() {
         method: 'POST',
         body: JSON.stringify({ full_name: fullName, email, password }),
       });
+      try {
+        const list = JSON.parse(localStorage.getItem('gd_registered_users') || '[]');
+        const normalized = email.trim().toLowerCase();
+        const filtered = list.filter((u) => u.email !== normalized);
+        filtered.push({ full_name: fullName, email: normalized, password });
+        localStorage.setItem('gd_registered_users', JSON.stringify(filtered));
+      } catch {}
       navigate('/masuk');
     } catch (err) {
       setError(err.message);
