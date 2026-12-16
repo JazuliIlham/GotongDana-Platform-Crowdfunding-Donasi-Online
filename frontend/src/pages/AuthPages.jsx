@@ -31,6 +31,30 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+
+  const handleReset = async (e) => {
+    e.preventDefault();
+    setError('');
+    setResetMsg('');
+    setSubmitting(true);
+    try {
+      const res = await apiRequest('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ email, new_password: newPassword }),
+      });
+      setResetMsg(res.message);
+      setForgotMode(false);
+      setPassword('');
+      setNewPassword('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -57,22 +81,51 @@ export function LoginPage() {
             <img src="/gambar/Logo%20Gotong%20Dana.png" alt="Logo GotongDana" style={{ width: 28, height: 28, objectFit: 'contain' }} />
             <span>GotongDana</span>
           </div>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>Masuk ke Akun</h1>
+          <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>{forgotMode ? 'Reset Password' : 'Masuk ke Akun'}</h1>
         </div>
         {error && <div className="alert alert-error">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" type="email" className="input" placeholder="nama@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <input id="password" type="password" className="input" placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
-          <button type="submit" disabled={submitting} className="btn btn-primary btn-full">
-            {submitting ? 'Memproses...' : 'Masuk'}
-          </button>
-        </form>
+        {resetMsg && <div className="alert alert-info">{resetMsg}</div>}
+        {forgotMode ? (
+          <form onSubmit={handleReset}>
+            <div className="field">
+              <label htmlFor="resetEmail">Email Terdaftar</label>
+              <input id="resetEmail" type="email" className="input" placeholder="nama@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="newPass">Password Baru (minimal 8 karakter)</label>
+              <input id="newPass" type="password" minLength={8} className="input" placeholder="Minimal 8 karakter" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+            </div>
+            <button type="submit" disabled={submitting} className="btn btn-primary btn-full">
+              {submitting ? 'Menyimpan...' : 'Simpan Password Baru'}
+            </button>
+            <button type="button" onClick={() => setForgotMode(false)} className="btn btn-secondary btn-full" style={{ marginTop: 8 }}>
+              Kembali ke Login
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="email">Email</label>
+              <input id="email" type="email" className="input" placeholder="nama@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="password">Password</label>
+              <input id="password" type="password" className="input" placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+            <div style={{ textAlign: 'right', marginBottom: 12 }}>
+              <button
+                type="button"
+                onClick={() => { setForgotMode(true); setError(''); setResetMsg(''); }}
+                style={{ background: 'none', border: 'none', color: 'var(--brand-emerald)', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+              >
+                Lupa password?
+              </button>
+            </div>
+            <button type="submit" disabled={submitting} className="btn btn-primary btn-full">
+              {submitting ? 'Memproses...' : 'Masuk'}
+            </button>
+          </form>
+        )}
         <p style={{ marginTop: 16, fontSize: '0.875rem', color: 'var(--ink-secondary)', textAlign: 'center' }}>
           Belum memiliki akun? <Link to="/daftar" style={{ color: 'var(--brand-emerald)', fontWeight: 600 }}>Daftar Sekarang</Link>
         </p>

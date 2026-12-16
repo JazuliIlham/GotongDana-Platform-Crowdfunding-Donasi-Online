@@ -206,6 +206,20 @@ app.post('/api/auth/login', async (req, res) => {
   });
 });
 
+app.post('/api/auth/reset-password', async (req, res) => {
+  const { email, new_password } = req.body || {};
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail || !new_password || String(new_password).length < 8) {
+    return sendError(res, 400, 'VALIDATION_ERROR', 'Email dan password baru minimal 8 karakter wajib diisi');
+  }
+  const user = store.users.find((u) => u.email === normalizedEmail);
+  if (user) {
+    user.password_hash = await bcrypt.hash(String(new_password), 12);
+    user.updated_at = new Date().toISOString();
+  }
+  return res.json({ message: 'Jika email terdaftar, password berhasil diperbarui. Silakan masuk dengan password baru.' });
+});
+
 // UPLOADS
 app.post('/api/uploads', authenticate(true), (req, res) => {
   upload.single('file')(req, res, (err) => {

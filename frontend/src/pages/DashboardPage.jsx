@@ -73,6 +73,28 @@ export function DashboardPage() {
       ) : (
         <div style={{ display: 'grid', gap: 24 }}>
           <section className="card card-pad">
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0 0 12px' }}>Profil Saya</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, fontSize: '0.875rem' }}>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>Nama Lengkap</div>
+                <strong>{user.full_name}</strong>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>Email</div>
+                <strong>{user.email}</strong>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>Peran</div>
+                <strong>{user.role}</strong>
+              </div>
+              <div>
+                <div style={{ color: 'var(--ink-muted)' }}>Status KYC</div>
+                <span className="badge badge-neutral">{user.kyc_status}</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="card card-pad">
             <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0 0 12px' }}>Kampanye Saya</h2>
             {campaigns.length === 0 ? (
               <p style={{ color: 'var(--ink-muted)', margin: 0 }}>Belum ada kampanye yang Anda buat.</p>
