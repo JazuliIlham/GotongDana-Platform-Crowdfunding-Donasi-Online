@@ -59,9 +59,6 @@ export function LoginPage() {
           </div>
           <h1 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>Masuk ke Akun</h1>
         </div>
-        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.8125rem', margin: '0 0 16px', textAlign: 'center' }}>
-          Demo: <code>admin@gotongdana.id</code>, <code>budi@gotongdana.id</code>, <code>dina@gotongdana.id</code> (<code>password123</code>)
-        </p>
         {error && <div className="alert alert-error">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="field">
