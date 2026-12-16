@@ -980,7 +980,7 @@ app.get('/api/admin/webhook-logs', authenticate(true), requireRole('ADMIN'), (re
   res.json({ data: logs.slice(0, 50) });
 });
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(config.port, () => {
     console.log(`GotongDana API berjalan di http://localhost:${config.port}`);
   });

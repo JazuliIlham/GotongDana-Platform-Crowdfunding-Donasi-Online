@@ -12,7 +12,7 @@ export const config = {
   midtransServerKey: process.env.MIDTRANS_SERVER_KEY || 'SB-Mid-server-sandbox-demo',
   midtransClientKey: process.env.VITE_MIDTRANS_CLIENT_KEY || 'SB-Mid-client-sandbox-demo',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-  uploadDir: process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads'),
+  uploadDir: process.env.UPLOAD_DIR || (process.env.VERCEL ? '/tmp/uploads' : path.resolve(__dirname, '../../uploads')),
   databaseUrl: process.env.DATABASE_URL || '',
 };
 
