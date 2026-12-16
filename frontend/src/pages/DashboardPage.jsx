@@ -95,9 +95,25 @@ export function DashboardPage() {
           </section>
 
           <section className="card card-pad">
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0 0 12px' }}>Kampanye Saya</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+              <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: 0 }}>Kampanye Saya</h2>
+              {user.kyc_status === 'VERIFIED' && (
+                <Link to="/dashboard/kampanye/baru" className="btn btn-primary btn-sm">Buat Kampanye Baru</Link>
+              )}
+            </div>
             {campaigns.length === 0 ? (
-              <p style={{ color: 'var(--ink-muted)', margin: 0 }}>Belum ada kampanye yang Anda buat.</p>
+              <div style={{ backgroundColor: 'var(--bg-canvas)', padding: 18, borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>
+                  {user.kyc_status === 'VERIFIED'
+                    ? 'Anda belum membuat kampanye. Mulai galang dana untuk program sosial atau kreatif Anda.'
+                    : 'Untuk mulai menggalang dana, lengkapi verifikasi identitas (KYC) terlebih dahulu.'}
+                </div>
+                {user.kyc_status === 'VERIFIED' ? (
+                  <Link to="/dashboard/kampanye/baru" className="btn btn-primary btn-sm">Buat Kampanye Pertama</Link>
+                ) : (
+                  <Link to="/kyc" className="btn btn-primary btn-sm">Ajukan KYC Sekarang</Link>
+                )}
+              </div>
             ) : (
               <div style={{ display: 'grid', gap: 12 }}>
                 {campaigns.map((c) => (
@@ -162,9 +178,21 @@ export function DashboardPage() {
           </section>
 
           <section className="card card-pad">
-            <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0 0 12px' }}>Riwayat Donasi Saya</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+              <h2 style={{ fontSize: '1.125rem', fontWeight: 700, margin: 0 }}>Riwayat Donasi Saya</h2>
+              {donations.length > 0 && (
+                <span className="tabular" style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--brand-emerald)' }}>
+                  Total Lunas: {formatRupiah(donations.filter((d) => d.status === 'PAID').reduce((acc, d) => acc + d.amount, 0))}
+                </span>
+              )}
+            </div>
             {donations.length === 0 ? (
-              <p style={{ color: 'var(--ink-muted)', margin: 0 }}>Belum ada riwayat donasi.</p>
+              <div style={{ backgroundColor: 'var(--bg-canvas)', padding: 18, borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>
+                  Belum ada riwayat donasi. Mari salurkan bantuan pertama Anda hari ini.
+                </div>
+                <Link to="/" className="btn btn-primary btn-sm">Cari Kampanye &amp; Berdonasi</Link>
+              </div>
             ) : (
               <div className="table-wrap">
                 <table>
@@ -174,19 +202,25 @@ export function DashboardPage() {
                       <th>Kampanye</th>
                       <th>Nominal</th>
                       <th>Status</th>
+                      <th>Aksi</th>
                     </tr>
                   </thead>
                   <tbody>
                     {donations.map((d) => (
                       <tr key={d.order_id}>
-                        <td className="tabular">
-                          <Link to={`/donasi/${d.order_id}`} style={{ color: 'var(--brand-emerald)', fontWeight: 600 }}>
-                            {d.order_id}
-                          </Link>
-                        </td>
+                        <td className="tabular" style={{ fontWeight: 600 }}>{d.order_id}</td>
                         <td>{d.campaign_title}</td>
                         <td className="tabular">{formatRupiah(d.amount)}</td>
-                        <td><span className="badge badge-neutral">{d.status}</span></td>
+                        <td>
+                          <span className={`badge ${d.status === 'PAID' ? 'badge-emerald' : d.status === 'PENDING' ? 'badge-amber' : 'badge-red'}`}>
+                            {d.status}
+                          </span>
+                        </td>
+                        <td>
+                          <Link to={`/donasi/${d.order_id}`} className="btn btn-secondary btn-sm">
+                            {d.status === 'PENDING' ? 'Bayar / Cek' : 'Detail'}
+                          </Link>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
