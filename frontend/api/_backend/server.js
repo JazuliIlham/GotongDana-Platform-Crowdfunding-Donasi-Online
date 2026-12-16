@@ -67,11 +67,13 @@ function authenticate(required = true) {
       const payload = jwt.verify(token, config.jwtSecret);
       const user = store.users.find((u) => u.id === payload.sub);
       if (!user) {
+        if (!required) return next();
         return sendError(res, 401, 'UNAUTHENTICATED', 'Pengguna tidak ditemukan');
       }
       req.user = user;
       return next();
     } catch {
+      if (!required) return next();
       return sendError(res, 401, 'UNAUTHENTICATED', 'Token tidak sah atau kedaluwarsa');
     }
   };
