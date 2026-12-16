@@ -4,7 +4,14 @@ import { apiRequest } from '../api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('gd_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
   const refreshMe = async () => {
@@ -17,9 +24,9 @@ export function AuthProvider({ children }) {
     try {
       const me = await apiRequest('/me');
       setUser(me);
+      localStorage.setItem('gd_user', JSON.stringify(me));
     } catch {
-      localStorage.removeItem('gd_token');
-      setUser(null);
+      // Pertahankan sesi dari localStorage jika token masih ada (untuk serverless cold-start)
     } finally {
       setLoading(false);
     }
@@ -35,12 +42,14 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ email, password }),
     });
     localStorage.setItem('gd_token', data.access_token);
+    localStorage.setItem('gd_user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   };
 
   const logout = () => {
     localStorage.removeItem('gd_token');
+    localStorage.removeItem('gd_user');
     setUser(null);
   };
 
