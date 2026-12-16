@@ -164,6 +164,11 @@ export default function DonationStatusPage() {
             <RefreshCw size={15} />
             Periksa Lagi
           </button>
+          {data.status === 'PAID' && (
+            <button type="button" onClick={() => window.print()} className="btn btn-secondary">
+              Cetak Bukti Donasi
+            </button>
+          )}
           {data.campaign_slug && (
             <Link to={`/kampanye/${data.campaign_slug}`} className="btn btn-primary">
               Lihat Kampanye

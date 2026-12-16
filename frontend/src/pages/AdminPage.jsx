@@ -65,6 +65,27 @@ export function AdminPage() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
+        <div className="card card-pad" style={{ padding: '14px 16px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Antrean KYC</div>
+          <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 800 }}>{queues.kycQueue.length}</div>
+        </div>
+        <div className="card card-pad" style={{ padding: '14px 16px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Antrean Kampanye</div>
+          <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 800 }}>{queues.campaignQueue.length}</div>
+        </div>
+        <div className="card card-pad" style={{ padding: '14px 16px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Antrean Pencairan</div>
+          <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 800 }}>{queues.disbursementQueue.length}</div>
+        </div>
+        <div className="card card-pad" style={{ padding: '14px 16px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Kampanye Aktif/Suspend</div>
+          <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--brand-emerald)' }}>
+            {(queues.activeCampaigns || []).length}
+          </div>
+        </div>
+      </div>
+
       <div style={{ display: 'grid', gap: 20 }}>
         <section className="card card-pad">
           <h2 style={{ fontSize: '1.0625rem', fontWeight: 700, margin: '0 0 10px' }}>Antrean KYC ({queues.kycQueue.length})</h2>
