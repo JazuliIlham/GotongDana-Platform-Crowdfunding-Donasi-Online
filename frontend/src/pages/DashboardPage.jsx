@@ -35,7 +35,18 @@ export function DashboardPage() {
     if (!user) return;
     Promise.all([apiRequest('/me/donations'), apiRequest('/me/campaigns')])
       .then(([dRes, cRes]) => {
-        setDonations(dRes.data || []);
+        const serverDonations = dRes.data || [];
+        let localDonations = [];
+        try {
+          localDonations = JSON.parse(localStorage.getItem('gd_my_donations') || '[]');
+        } catch {}
+        const merged = [...serverDonations];
+        for (const ld of localDonations) {
+          if (!merged.some((sd) => sd.order_id === ld.order_id)) {
+            merged.push(ld);
+          }
+        }
+        setDonations(merged);
         setCampaigns(cRes.data || []);
       })
       .finally(() => setLoading(false));

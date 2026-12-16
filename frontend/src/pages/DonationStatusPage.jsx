@@ -17,6 +17,15 @@ export default function DonationStatusPage() {
       const res = await apiRequest(`/donations/${orderId}/status`);
       setData(res);
       setError('');
+      try {
+        const list = JSON.parse(localStorage.getItem('gd_my_donations') || '[]');
+        const idx = list.findIndex((item) => item.order_id === res.order_id);
+        if (idx >= 0) {
+          list[idx].status = res.status;
+          list[idx].paid_at = res.paid_at;
+          localStorage.setItem('gd_my_donations', JSON.stringify(list));
+        }
+      } catch {}
     } catch (err) {
       setError(err.message);
     } finally {

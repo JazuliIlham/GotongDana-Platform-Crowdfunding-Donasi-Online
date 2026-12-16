@@ -53,6 +53,20 @@ export default function CheckoutPage() {
           message,
         }),
       });
+      try {
+        const list = JSON.parse(localStorage.getItem('gd_my_donations') || '[]');
+        list.unshift({
+          order_id: res.order_id,
+          campaign_title: campaign.title,
+          campaign_slug: campaign.slug,
+          amount: res.amount,
+          platform_fee: res.platform_fee,
+          net_amount: res.net_amount,
+          status: 'PENDING',
+          created_at: new Date().toISOString(),
+        });
+        localStorage.setItem('gd_my_donations', JSON.stringify(list));
+      } catch {}
       navigate(`/donasi/${res.order_id}`);
     } catch (err) {
       setError(err.message);
